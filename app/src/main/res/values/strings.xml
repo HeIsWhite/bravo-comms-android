@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">BRAVO COMMS</string>
+    <string name="ch_calls">Calls</string>
+    <string name="ch_alerts">Alerts</string>
+</resources>

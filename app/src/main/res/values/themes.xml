@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.BravoComms" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">#061006</item>
+        <item name="colorAccent">#16A34A</item>
+        <item name="android:statusBarColor">#061006</item>
+        <item name="android:navigationBarColor">#061006</item>
+        <item name="android:windowBackground">@color/navy</item>
+    </style>
+    <color name="navy">#061006</color>
+</resources>

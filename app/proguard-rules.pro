@@ -1,0 +1,1 @@
+-keepclassmembers class com.bravoaems.comms.NativeBridge { @android.webkit.JavascriptInterface <methods>; }
