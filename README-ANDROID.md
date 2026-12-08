@@ -80,3 +80,16 @@ It also adds:
 - **Call recording** isn't included. Android blocks recording the other side of a call for normal apps.
 
 *Prepared by David Shokoya · SVINTWHITE Consultancy & Technologies, for Bravo AEMS.*
+
+## Push alerts (Firebase) — round 5
+
+The app can now receive alerts when it is closed: announcements ring like an alarm, approvals and airtime arrive straight away.
+
+1. In GitHub → your repository → **Settings → Secrets and variables → Actions**, add a secret `GOOGLE_SERVICES_JSON` with the whole contents of the `google-services.json` file from Firebase (Step 10 of the setup guide).
+2. Run **Build BRAVO COMMS APK**. The log says "Firebase push switched on". Without the secret, the app still builds and works — just without closed-app alerts.
+
+Never commit `google-services.json` to the repository; it is in `.gitignore`.
+
+## Inbound calls
+
+Once BRAVO COMMS is the default phone app, every call in and out goes through it. The web app hands the phone a small copy of the call partner's own contact list (name, LGA, ward, PU, gender, age, occupation, group, last outcome), so the ringing screen shows who is calling even offline. Files: `ContactBook.kt`, `CallActivity.kt`, `Notifications.kt`.

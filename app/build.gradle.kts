@@ -3,6 +3,8 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+// Firebase push: switched on when app/google-services.json is present (GitHub writes it from the GOOGLE_SERVICES_JSON secret)
+if (file("google-services.json").exists()) apply(plugin = "com.google.gms.google-services")
 // Your live BRAVO COMMS link. GitHub builds pass it in (-PappUrl=...); otherwise edit the default here.
 val appUrl = (findProperty("appUrl") as String?)?.trim()?.takeIf { it.startsWith("http") }?.let { if (it.endsWith("/")) it else "$it/" } ?: "https://bravo-comms.pages.dev/"
 val buildNo = (findProperty("buildNo") as String?)?.toIntOrNull() ?: 1
@@ -43,4 +45,6 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("androidx.webkit:webkit:1.12.1")
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-messaging")
 }

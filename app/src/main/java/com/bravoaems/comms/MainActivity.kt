@@ -26,14 +26,18 @@ class MainActivity : AppCompatActivity() {
             val js = JSONObject().put("state", state).put("number", number).put("talkSeconds", talkSeconds).put("incoming", incoming)
             a.runOnUiThread { a.web.evaluateJavascript("window.onNativeCall && window.onNativeCall($js)", null) }
         }
+        fun sendPushToken(token: String) {
+            val a = current?.get() ?: return
+            a.runOnUiThread { a.web.evaluateJavascript("window.onPushToken && window.onPushToken(${JSONObject.quote(token)})", null) }
+        }
     }
 
     lateinit var web: WebView
     private var pendingWebPerm: PermissionRequest? = null
     private var fileCb: ValueCallback<Array<Uri>>? = null
 
-    private val micPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        pendingWebPerm?.let { if (ok) it.grant(it.resources) else it.deny() }; pendingWebPerm = null
+    private val micPerm = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
+        pendingWebPerm?.let { r -> val ok = res.values.all { it }; if (ok) r.grant(r.resources) else r.deny() }; pendingWebPerm = null
     }
     val notifPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val callPerm = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
@@ -47,6 +51,12 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         current = WeakReference(this)
         Notifications.channels(this)
+        // Firebase push (only when google-services.json was included in the build)
+        try {
+            if (com.google.firebase.FirebaseApp.getApps(this).isNotEmpty() || com.google.firebase.FirebaseApp.initializeApp(this) != null)
+                com.google.firebase.messaging.FirebaseMessaging.getInstance().token.addOnSuccessListener { t ->
+                    getSharedPreferences("bravo", MODE_PRIVATE).edit().putString("fcm", t).apply(); sendPushToken(t) }
+        } catch (_: Exception) {}
         web = WebView(this)
         setContentView(web)
         with(web.settings) {
@@ -68,10 +78,13 @@ class MainActivity : AppCompatActivity() {
         web.webChromeClient = object : WebChromeClient() {
             override fun onPermissionRequest(request: PermissionRequest) {
                 runOnUiThread {
-                    if (PermissionRequest.RESOURCE_AUDIO_CAPTURE in request.resources) {
-                        if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) request.grant(request.resources)
-                        else { pendingWebPerm = request; micPerm.launch(Manifest.permission.RECORD_AUDIO) }
-                    } else request.deny()
+                    // microphone (voice notes, calls) and camera (video calls, photos)
+                    val need = mutableListOf<String>()
+                    if (PermissionRequest.RESOURCE_AUDIO_CAPTURE in request.resources) need.add(Manifest.permission.RECORD_AUDIO)
+                    if (PermissionRequest.RESOURCE_VIDEO_CAPTURE in request.resources) need.add(Manifest.permission.CAMERA)
+                    if (need.isEmpty()) { request.deny(); return@runOnUiThread }
+                    val missing = need.filter { ContextCompat.checkSelfPermission(this@MainActivity, it) != PackageManager.PERMISSION_GRANTED }
+                    if (missing.isEmpty()) request.grant(request.resources) else { pendingWebPerm = request; micPerm.launch(missing.toTypedArray()) }
                 }
             }
             override fun onShowFileChooser(v: WebView, cb: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {

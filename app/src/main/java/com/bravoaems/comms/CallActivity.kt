@@ -42,7 +42,23 @@ class CallActivity : AppCompatActivity() {
         }
         root.addView(ImageView(this).apply { setImageResource(R.drawable.bubble); layoutParams = LinearLayout.LayoutParams((96 * dp).toInt(), (96 * dp).toInt()) })
         root.addView(TextView(this).apply { text = "BRAVO COMMS"; setTextColor(Color.parseColor("#86EFAC")); textSize = 13f; typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER; setPadding(0, (10 * dp).toInt(), 0, 0) })
-        root.addView(TextView(this).apply { text = CallManager.number.ifEmpty { "Unknown number" }; setTextColor(Color.WHITE); textSize = 32f; typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER; setPadding(0, (18 * dp).toInt(), 0, 0) })
+        val who = ContactBook.lookup(this, CallManager.number)
+        val name = who?.optString("n")?.takeIf { it.isNotEmpty() }
+        // the voter's name, very large — then the number and everything we know
+        root.addView(TextView(this).apply { text = name ?: CallManager.number.ifEmpty { "Unknown number" }; setTextColor(Color.WHITE); textSize = if (name != null) 38f else 32f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD); gravity = Gravity.CENTER; setPadding(0, (14 * dp).toInt(), 0, 0); maxLines = 2 })
+        if (name != null) root.addView(TextView(this).apply { text = CallManager.number; setTextColor(Color.parseColor("#CFE8D8")); textSize = 20f; gravity = Gravity.CENTER; setPadding(0, (4 * dp).toInt(), 0, 0) })
+        if (who != null) {
+            val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding((16 * dp).toInt(), (12 * dp).toInt(), (16 * dp).toInt(), (12 * dp).toInt())
+                background = GradientDrawable().apply { cornerRadius = 18 * dp; setColor(Color.parseColor("#26FFFFFF")) }
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { setMargins(0, (16 * dp).toInt(), 0, 0) } }
+            fun line(label: String, v: String) { if (v.isEmpty()) return
+                box.addView(TextView(this).apply { text = "$label   $v"; setTextColor(Color.WHITE); textSize = 16f; setPadding(0, (3 * dp).toInt(), 0, (3 * dp).toInt()) }) }
+            line("LGA", who.optString("l")); line("Ward", who.optString("w")); line("PU", who.optString("pu"))
+            line("Gender", who.optString("g")); line("Age", who.optString("a")); line("Work", who.optString("o")); line("Group", who.optString("grp"))
+            line("Last call", who.optString("last")); line("Project", who.optString("p"))
+            root.addView(box)
+        } else if (CallManager.incoming) root.addView(TextView(this).apply { text = "Not on your contact list"; setTextColor(Color.parseColor("#FDE68A")); textSize = 15f; gravity = Gravity.CENTER; setPadding(0, (8 * dp).toInt(), 0, 0) })
         status = TextView(this).apply { setTextColor(Color.parseColor("#CFE8D8")); textSize = 18f; gravity = Gravity.CENTER; setPadding(0, (8 * dp).toInt(), 0, (28 * dp).toInt()) }
         root.addView(status)
         val keypad = GridLayout(this).apply { columnCount = 3; visibility = View.GONE }

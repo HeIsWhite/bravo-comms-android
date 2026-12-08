@@ -1,5 +1,7 @@
 package com.bravoaems.comms
 
+import android.content.Context
+
 import android.Manifest
 import android.app.role.RoleManager
 import android.content.ContentValues
@@ -24,7 +26,11 @@ import java.io.File
 class NativeBridge(private val a: MainActivity) {
     private fun has(p: String) = ContextCompat.checkSelfPermission(a, p) == PackageManager.PERMISSION_GRANTED
 
-    @JavascriptInterface fun version(): String = "1.0"
+    @JavascriptInterface fun version(): String = "1.1"
+    /** the call partner's contacts, so incoming calls show the voter's details */
+    @JavascriptInterface fun saveBook(json: String) { ContactBook.save(a, json) }
+    /** Firebase push token for this phone ("" until Firebase is set up) */
+    @JavascriptInterface fun pushToken(): String = a.getSharedPreferences("bravo", Context.MODE_PRIVATE).getString("fcm", "") ?: ""
 
     /** Stable id of this phone — the team lead approves one phone per call partner. */
     @JavascriptInterface fun deviceId(): String = Settings.Secure.getString(a.contentResolver, Settings.Secure.ANDROID_ID) ?: ""

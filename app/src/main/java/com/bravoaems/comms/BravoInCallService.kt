@@ -12,7 +12,8 @@ class BravoInCallService : InCallService() {
         CallManager.service = this
         CallManager.onAdded(call)
         if (CallManager.stateOf(call) == Call.STATE_RINGING) {
-            Notifications.incomingCall(this, CallManager.number)      // full-screen ringing screen
+            Notifications.incomingCall(this, CallManager.number)      // full-screen ringing screen with the voter's name
+            MainActivity.sendCallEvent("incoming", CallManager.number, 0, true)
         } else {
             startActivity(Intent(this, CallActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
