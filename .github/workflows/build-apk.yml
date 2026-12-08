@@ -5,8 +5,8 @@ on:
   workflow_dispatch:
     inputs:
       app_url:
-        description: "Your live BRAVO COMMS link (e.g. https://bravo-comms.pages.dev/)"
-        required: true
+        description: "Your live BRAVO COMMS link (leave empty to use the APP_URL variable)"
+        required: false
   push:
     branches: [main]
 jobs:
@@ -30,6 +30,10 @@ jobs:
         env: { KS: "${{ secrets.BRAVO_KEYSTORE_BASE64 }}" }
         run: |
           if [ -n "$KS" ]; then printf "%s" "$KS" | tr -d " \r\n" | base64 -d > "$RUNNER_TEMP/bravo.jks"; echo "BRAVO_KEYSTORE_FILE=$RUNNER_TEMP/bravo.jks" >> "$GITHUB_ENV"; echo "Signing with your BRAVO key"; else echo "::warning::No BRAVO_KEYSTORE_BASE64 secret — building with a temporary key (phones must uninstall before each update)"; fi
+      - name: Firebase push (optional — from the GOOGLE_SERVICES_JSON secret)
+        env: { GS: "${{ secrets.GOOGLE_SERVICES_JSON }}" }
+        run: |
+          if [ -n "$GS" ]; then printf "%s" "$GS" > app/google-services.json; echo "Firebase push switched on"; else echo "::warning::No GOOGLE_SERVICES_JSON secret — the app builds without Firebase push (alerts still work while the app is open)"; fi
       - name: Build APK
         env:
           BRAVO_KEYSTORE_PASSWORD: ${{ secrets.BRAVO_KEYSTORE_PASSWORD }}
