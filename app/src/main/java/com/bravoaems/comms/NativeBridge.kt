@@ -26,7 +26,12 @@ import java.io.File
 class NativeBridge(private val a: MainActivity) {
     private fun has(p: String) = ContextCompat.checkSelfPermission(a, p) == PackageManager.PERMISSION_GRANTED
 
-    @JavascriptInterface fun version(): String = "1.1"
+    @JavascriptInterface fun version(): String = "1.2"
+    /** open a web link inside the app (in-app browser; its drop-down opens Chrome) */
+    @JavascriptInterface fun openLink(url: String) {
+        val u = Uri.parse(url); if (u.scheme != "http" && u.scheme != "https") return
+        a.runOnUiThread { a.startActivity(Intent(a, BrowserActivity::class.java).setData(u)) }
+    }
     /** the call partner's contacts, so incoming calls show the voter's details */
     @JavascriptInterface fun saveBook(json: String) { ContactBook.save(a, json) }
     /** Firebase push token for this phone ("" until Firebase is set up) */
