@@ -41,7 +41,6 @@ object CallManager {
             android.telecom.DisconnectCause.LOCAL -> ""
             android.telecom.DisconnectCause.CANCELED -> "Call cancelled"
             android.telecom.DisconnectCause.RESTRICTED -> "Calls not allowed on this SIM"
-            android.telecom.DisconnectCause.OUTGOING_CANCELED -> "Call cancelled"
             else -> (d.reason ?: d.label?.toString() ?: "").let { if (it.isBlank() || it.equals("unknown", true)) "Call could not connect" else it }
         }
     }
