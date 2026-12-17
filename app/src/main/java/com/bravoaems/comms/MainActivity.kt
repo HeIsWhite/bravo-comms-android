@@ -70,7 +70,7 @@ class MainActivity : AppCompatActivity() {
                 val u = req.url
                 if (u.scheme == "tel") { NativeBridge(this@MainActivity).placeCall(u.schemeSpecificPart); return true }
                 if (u.host != null && u.host != Uri.parse(BuildConfig.APP_URL).host && (u.scheme == "http" || u.scheme == "https")) {
-                    startActivity(Intent(Intent.ACTION_VIEW, u)); return true   // outside links open in the browser
+                    startActivity(Intent(this@MainActivity, BrowserActivity::class.java).setData(u)); return true   // outside links open in the in-app browser (drop-down there opens Chrome)
                 }
                 return false
             }

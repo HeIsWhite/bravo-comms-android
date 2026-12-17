@@ -16,6 +16,11 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
+    <queries>
+        <package android:name="com.android.chrome" />
+        <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="https" /></intent>
+    </queries>
+
     <application
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
@@ -49,6 +54,7 @@
         </activity>
 
         <!-- Full-screen in-call screen (ringing / on call) -->
+        <activity android:name=".BrowserActivity" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
         <activity android:name=".CallActivity" android:exported="false" android:launchMode="singleTop"
             android:showWhenLocked="true" android:turnScreenOn="true" android:excludeFromRecents="true" />
 
