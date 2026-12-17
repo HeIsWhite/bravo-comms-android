@@ -98,6 +98,8 @@ class MainActivity : AppCompatActivity() {
             override fun handleOnBackPressed() { if (web.canGoBack()) web.goBack() else { isEnabled = false; onBackPressedDispatcher.onBackPressed() } }
         })
         if (savedInstanceState != null) web.restoreState(savedInstanceState) else web.loadUrl(startUrl(intent))
+        // ask for the camera at start-up (needed for the compulsory staff selfie)
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) micPerm.launch(arrayOf(Manifest.permission.CAMERA))
         handleDial(intent)
         CallWatch.start(this)
     }
