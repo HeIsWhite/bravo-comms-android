@@ -21,9 +21,9 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private var current: WeakReference<MainActivity>? = null
         /** Tell the web app a call ended so it can time the call and ask for the outcome. */
-        fun sendCallEvent(state: String, number: String, talkSeconds: Long, incoming: Boolean) {
+        fun sendCallEvent(state: String, number: String, talkSeconds: Long, incoming: Boolean, reason: String = "") {
             val a = current?.get() ?: return
-            val js = JSONObject().put("state", state).put("number", number).put("talkSeconds", talkSeconds).put("incoming", incoming)
+            val js = JSONObject().put("state", state).put("number", number).put("talkSeconds", talkSeconds).put("incoming", incoming).put("reason", reason)
             a.runOnUiThread { a.web.evaluateJavascript("window.onNativeCall && window.onNativeCall($js)", null) }
         }
         fun sendPushToken(token: String) {
@@ -98,6 +98,16 @@ class MainActivity : AppCompatActivity() {
         })
         if (savedInstanceState != null) web.restoreState(savedInstanceState) else web.loadUrl(startUrl(intent))
         handleDial(intent)
+        CallWatch.start(this)
+    }
+
+    /** Ask which SIM to call with; the answer is remembered (change it in Call Center). */
+    fun chooseSim(onPick: (android.telecom.PhoneAccountHandle) -> Unit) {
+        val sims = Sims.list(this)
+        val names = sims.map { Sims.label(this, it) }.toTypedArray()
+        androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Call with which SIM?")
+            .setItems(names) { _, i -> Sims.save(this, sims[i].id); onPick(sims[i]) }
+            .setNegativeButton("Cancel", null).show()
     }
 
     private fun startUrl(i: Intent?): String {
@@ -121,7 +131,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    override fun onResume() { super.onResume(); web.evaluateJavascript("window.rerender && window.rerender()", null) }
+    override fun onResume() { super.onResume(); CallWatch.start(this); web.evaluateJavascript("window.rerender && window.rerender()", null) }
     override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); web.saveState(outState) }
     override fun onDestroy() { if (current?.get() == this) current = null; super.onDestroy() }
 

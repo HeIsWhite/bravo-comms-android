@@ -65,10 +65,27 @@ class NativeBridge(private val a: MainActivity) {
                 a.startActivity(Intent(Intent.ACTION_DIAL, uri))          // fall back to the keypad this once
                 return@runOnUiThread
             }
-            try { a.getSystemService(TelecomManager::class.java).placeCall(uri, null) }
-            catch (e: SecurityException) { a.startActivity(Intent(Intent.ACTION_CALL, uri)) }
+            CallWatch.expect(clean)
+            val h = Sims.resolve(a)
+            if (h == null && Sims.list(a).size > 1) a.chooseSim { dial(uri, it) } else dial(uri, h)
         }
     }
+
+    private fun dial(uri: Uri, h: android.telecom.PhoneAccountHandle?) {
+        val extras = android.os.Bundle()
+        if (h != null) extras.putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, h)
+        try { a.getSystemService(TelecomManager::class.java).placeCall(uri, extras) }
+        catch (e: Exception) {
+            try { a.startActivity(Intent(Intent.ACTION_CALL, uri).apply { if (h != null) putExtra(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, h) }) }
+            catch (e2: Exception) { a.startActivity(Intent(Intent.ACTION_DIAL, uri)) }
+        }
+    }
+
+    /** SIM cards that can dial, as JSON [{id,label,selected}] */
+    @JavascriptInterface fun getSims(): String = Sims.json(a)
+    /** choose the SIM to call with; empty = ask every time */
+    @JavascriptInterface fun setSim(id: String) { Sims.save(a, id) }
+    @JavascriptInterface fun askPhonePermission() { a.runOnUiThread { a.callPerm.launch(arrayOf(Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE)) } }
 
     @JavascriptInterface fun notificationsEnabled(): Boolean =
         NotificationManagerCompat.from(a).areNotificationsEnabled() &&
