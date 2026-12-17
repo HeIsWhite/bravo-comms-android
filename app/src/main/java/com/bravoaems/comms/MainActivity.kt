@@ -61,6 +61,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(web)
         with(web.settings) {
             javaScriptEnabled = true; domStorageEnabled = true; databaseEnabled = true
+            setSupportZoom(false); builtInZoomControls = false; displayZoomControls = false; textZoom = 100   // zoom is locked; text size is an app setting
             mediaPlaybackRequiresUserGesture = false
             userAgentString = "$userAgentString BravoComms/1.0"
         }
